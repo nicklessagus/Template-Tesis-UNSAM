@@ -1,15 +1,60 @@
 {
-  "_comentario": "Configuracion por proyecto de make check. whitelist_refs: labels referenciados que todavia no existen (placeholders conscientes). check_decimal_comma: false si tu disciplina usa punto decimal. warn_patterns: regex propios del proyecto (terminologia, grafias, frases vetadas); los dos de abajo son ejemplos, reemplazar por los del proyecto.",
+  "_comentario": "Configuracion por proyecto de make check. whitelist_refs: labels referenciados que todavia no existen (placeholders conscientes). check_decimal_comma: false si tu disciplina usa punto decimal. acronym_ignore: siglas exceptuadas de la regla de glosa unica. warn_patterns: regex de estilo; los de abajo son convenciones genericas del castellano academico (borrar las que no apliquen) y se agregan los propios del proyecto (terminologia, grafias).",
   "whitelist_refs": [],
   "check_decimal_comma": true,
+  "acronym_ignore": [],
   "warn_patterns": [
     {
-      "pattern": "\\bes crucial\\b|\\bes fundamental\\b|[Cc]abe destacar|[Cc]abe mencionar|[Ee]s importante notar",
+      "pattern": "\\bes crucial\\b|\\bes fundamental\\b|[Cc]abe destacar|[Cc]abe mencionar|[Ee]s importante notar|[Ee]n este sentido",
       "message": "frase cliche de IA / relleno academico"
     },
     {
-      "pattern": "\\bperformance\\b",
-      "message": "anglicismo: preferir 'rendimiento' (ejemplo de patron propio del proyecto; editar o borrar)"
+      "pattern": "\\b[A-Z]{2,}s\\b",
+      "message": "sigla invariable en plural (RAE): quitar la -s ('las CNN', 'los PDF')"
+    },
+    {
+      "pattern": "Lomb-Scargle|Kullback-Leibler|Moore-Penrose|Cram[eé]r-Rao|Levenberg-Marquardt",
+      "message": "apellido compuesto: usar en-dash (--)"
+    },
+    {
+      "pattern": "\\be\\.g\\.|\\bi\\.e\\.",
+      "message": "abreviatura latina: usar 'p.ej.' o 'es decir'"
+    },
+    {
+      "pattern": "\\b[Pp]erformance\\b",
+      "message": "anglicismo: usar 'desempeño'"
+    },
+    {
+      "pattern": "\\b(la|misma|mucha|poca|esta|esa|toda)\\s+data\\b",
+      "message": "anglicismo: 'data' -> 'datos'"
+    },
+    {
+      "pattern": "\\bsólo\\b|\\bSólo\\b",
+      "message": "adverbio 'solo' sin tilde (RAE)"
+    },
+    {
+      "pattern": "\\(\\\\(?:textit|emph)\\{[^}]*\\},\\s*[A-Z]{2,}\\)",
+      "message": "orden de la glosa: termino en castellano (SIGLA, \\textit{English Term})"
+    },
+    {
+      "pattern": "\\\\item \\\\textbf\\{[^}]*:\\}",
+      "message": "dos puntos dentro de la negrita: van fuera, \\textbf{Termino}:"
+    },
+    {
+      "pattern": "\\{\\\\rm |_\\{\\\\rm ",
+      "message": "\\rm legacy: usar \\mathrm{}"
+    },
+    {
+      "pattern": "\\\\eqref\\{",
+      "message": "en prosa 'ecuacion~\\ref', entre parentesis '(ec.~\\ref)'"
+    },
+    {
+      "pattern": "(?<=\\S\\n)[ \\t]*\\\\begin\\{(?:equation|align|gather|multline|figure|table)\\*?\\}",
+      "message": "bloque display pegado al texto: dejar una linea en blanco ANTES del \\begin"
+    },
+    {
+      "pattern": "\\\\end\\{(?:equation|align|gather|multline|figure|table)\\*?\\}[ \\t]*\\n[ \\t]*\\S",
+      "message": "bloque display pegado al texto: separar DESPUES del \\end (linea con solo '%' si sigue la misma frase, linea en blanco si arranca parrafo)"
     }
   ]
 }

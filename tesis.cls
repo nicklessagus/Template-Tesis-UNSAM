@@ -20,6 +20,8 @@
 \RequirePackage{caption}
 \RequirePackage{subcaption}
 \RequirePackage{amsmath,amssymb}
+\RequirePackage{tikz}  % diagramas conceptuales: heredan la fuente y los tamaños del documento
+\usetikzlibrary{positioning,fit,backgrounds,arrows.meta,calc,decorations.pathreplacing}
 \RequirePackage{todonotes}
 \RequirePackage{lipsum}
 \RequirePackage{mdframed}

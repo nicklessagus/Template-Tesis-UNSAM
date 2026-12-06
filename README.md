@@ -14,7 +14,7 @@ Hacé clic en **Use this template → Create a new repository** (el botón verde
 1. **Completá `CLAUDE.md`**: contexto de la tesis (título, autor, director), tabla de notación y voz del autor. Es la fuente de verdad de los skills de Claude Code (ver más abajo).
 2. **Editá la carátula**: variables `\titulo`, `\autor`, `\director`, `\institucion` al comienzo de `main.tex`.
 3. **Escribí los capítulos** en `chapters/chapter-N.tex` y compilá con `make` (ver más abajo).
-4. **Adaptá `AGENTS.md` y `scripts/check_config.json`** a la jerga y terminología de tu campo.
+4. **Adaptá `scripts/check_config.json`** a la jerga y terminología de tu campo, y usá `ESTADO.md` para anotar qué se hizo último y qué sigue.
 
 ## Características principales
 - Compilación modular por capítulos (cada capítulo es un archivo independiente en `chapters/`).
@@ -28,7 +28,8 @@ Hacé clic en **Use this template → Create a new repository** (el botón verde
 - Chequeos mecánicos instantáneos sin compilar (`make check`): referencias rotas, labels duplicados, citas sin entrada en el `.bib` y estilo, extensibles por proyecto vía `scripts/check_config.json`.
 - Skill `/biblio-check` para Claude Code (`.claude/skills/`): validación de los metadatos de `bibliography.bib` contra fuentes externas (ADS/CrossRef).
 - Skill `/audit-chapter` para Claude Code (`.claude/skills/`): auditoría mecánica y estructural de un capítulo (refs, citas, notación, estilo) clasificada por severidad, read-only.
-- Instrucciones pre diseñadas para agentes de inteligencia artificial (Copilot, Windsurf, Cursor) enfocadas en redacción académica puramente formal integradas en `AGENTS.md`.
+- Skill `/audit-thesis` para Claude Code: auditoría de la tesis completa (incongruencias entre capítulos, notación, hechos repetidos, documentación de soporte), read-only.
+- Reglas para asistentes de IA en un único archivo, `CLAUDE.md`; `AGENTS.md` apunta a él para otras herramientas (Copilot, Codex, Cursor).
 
 ## Estructura sugerida
 - `main.tex`: Documento principal (incluye preámbulo, resúmenes, caratula y agrupa los capítulos).
@@ -36,7 +37,8 @@ Hacé clic en **Use this template → Create a new repository** (el botón verde
 - `chapters/`: Directorio preparado para los capítulos individuales (ej. `chapter-1.tex`).
 - `img/`: Directorio donde almacenar las imágenes y gráficos.
 - `bibliography.bib`: Base de datos de referencias.
-- `AGENTS.md`: Prompt y reglas conductuales base para uso de agentes AI durante la escritura.
+- `CLAUDE.md`: reglas del proyecto (estilo, notación, convenciones LaTeX) para asistentes de IA; `AGENTS.md` es un puntero a él.
+- `ESTADO.md`: estado de trabajo (último hecho, próximo, abierto).
 
 ## Compilación con Makefile
 Por comodidad, el proyecto incluye un `Makefile` listo para ejecutarse tanto de forma manual como a través de agentes IA.
@@ -54,7 +56,7 @@ Por comodidad, el proyecto incluye un `Makefile` listo para ejecutarse tanto de 
 `scripts/check_tesis.py` valida en un segundo lo que un grep determinístico puede validar, sin gastar una compilación:
 
 - **Errores** (exit 1): `\ref` a labels inexistentes, labels duplicados, citas sin entrada en `bibliography.bib`, `\label` dentro de un display sin numerar `\[...\]` (bug silencioso: la referencia imprime el número de sección), `\setcounter{chapter}` inconsistente con el número de archivo, `\includegraphics` sin archivo en `img/`.
-- **Avisos** (no fallan): em-dashes, decimales con punto en math mode, `\citep` usado como sujeto de la oración, prefijo `img/` redundante.
+- **Avisos** (no fallan): em-dashes, decimales con punto en math mode, `\citep` usado como sujeto de la oración, prefijo `img/` redundante, siglas glosadas dos veces o usadas antes de definirse (regla de glosa única), y los patrones de `scripts/check_config.json`, que de fábrica traen convenciones genéricas del castellano académico (siglas invariables en plural, «solo» sin tilde, `e.g.`/`i.e.`, anglicismos, dos puntos fuera de la negrita, bloques display separados del texto).
 
 **Para trabajar sobre un capítulo** existe `make check-chapter-3` (calca el `chapter-3` de la compilación), que reporta únicamente los hallazgos de `chapters/chapter-3.tex` y devuelve exit 1 sólo si ese capítulo tiene errores. El escaneo sigue siendo global aunque el reporte se filtre: labels, referencias y citas cruzan capítulos, de modo que leer un archivo suelto daría por rota toda referencia a otro capítulo. El bloque `INFO` conserva los totales de la tesis completa.
 
@@ -70,6 +72,10 @@ En `.claude/skills/audit-chapter/` se incluye un skill que audita un capítulo (
 
 El skill lee la tabla de notación y el perfil de estilo desde **`CLAUDE.md`, que el template incluye como esqueleto a rellenar** (ver sección siguiente): la tabla de símbolos reservados viene vacía y el perfil de estilo trae las convenciones formales genéricas (sin em-dash, decimales con coma, frases vetadas, referencias cruzadas RAE) más una sección "voz del autor" para completar. Sin un `CLAUDE.md` completo, `audit-chapter` corre igual los chequeos mecánicos (refs, citas, estructura) y saltea los de notación y estilo.
 
+## Skill `/audit-thesis` (Claude Code)
+
+En `.claude/skills/audit-thesis/` se incluye un skill que audita la tesis completa: lo que `/audit-chapter` no ve por ser per-capítulo (colisiones de notación entre capítulos, hechos numéricos repetidos que no coinciden, promesas «se desarrolla en el capítulo X» incumplidas, `CLAUDE.md` y `ESTADO.md` desactualizados respecto de los `.tex`). Escribe el reporte en `AUDITORIA-general.md` con IDs estables; con `--mark` deja marcadores `\todo{AUDIT <id>: ...}` en los hallazgos [A] y [B]. No aplica fixes.
+
 ## `CLAUDE.md` (esqueleto a rellenar)
 
 El archivo `CLAUDE.md` es la fuente de verdad que consumen los skills de Claude Code (notación, perfil de estilo, convenciones del proyecto). **Se entrega como esqueleto**: hay que completarlo con los datos y las convenciones de cada tesis antes de que rinda al máximo. Qué rellenar:
@@ -77,6 +83,8 @@ El archivo `CLAUDE.md` es la fuente de verdad que consumen los skills de Claude 
 - **Contexto del proyecto**: título, autor, director, institución, tema (placeholders al inicio).
 - **Tabla de notación matemática**: qué letra/símbolo se reserva para qué cantidad (una sola acepción por símbolo). La tabla viene vacía; `audit-chapter` la usa para detectar colisiones de notación.
 - **Voz del autor**: las frases características, giros y "lo que NO suena como el autor", que dependen de cada persona. Las convenciones formales genéricas (RAE, coma decimal, em-dash, clichés) ya vienen cargadas.
+
+El estado de trabajo no va en `CLAUDE.md` sino en `ESTADO.md` (último hecho, próximo, abierto), que se lee al empezar una sesión y se actualiza al cerrarla.
 
 Mientras el esqueleto esté sin rellenar, los skills funcionan en modo degradado (solo lo mecánico); no es un error, es lo esperado hasta que lo completes.
 
@@ -116,7 +124,7 @@ texto (`innerleftmargin`) se ajustan en la definición del entorno dentro de `te
 - **Carátula e Información**: Editar el comando de variables propias de la tesis (`\titulo`, `\autor`, `\director`, `\institucion`) al comienzo de `main.tex`.
 - **Marca de agua**: En `main.tex`, descomentar la línea de `\draftwatermarkon` para activar en toda la tesis el texto cruzado "DRAFT". Si se compila un capítulo modular y se desea marca de agua, conviene pasar temporalmente este comando al interior de ese capítulo.
 - **Formato avanzado**: Editar `tesis.cls` si se necesita alterar jerarquías de TOC, modificar la inter-línea o reajustar los escudos de la universidad.
-- **Flujo con LLMs**: Conviene modificar en `AGENTS.md` el título central y la jerga esperada, para adecuar el asistente IA al campo científico correspondiente.
+- **Flujo con LLMs**: Completar `CLAUDE.md` (contexto, voz del autor, notación) para adecuar el asistente IA a la tesis; `AGENTS.md` no necesita cambios.
 
 ## Integración continua (CI)
 
